@@ -44,6 +44,7 @@ const intervalOut = document.getElementById("intervalOut");
 const muteBtn = document.getElementById("muteBtn");
 const muteIcon = document.getElementById("muteIcon");
 const muteLabel = document.getElementById("muteLabel");
+const testBtn = document.getElementById("testBtn");
 
 const timerBox = document.getElementById("timerBox");
 const countdownEl = document.getElementById("countdown");
@@ -183,6 +184,9 @@ function updateVoiceNote() {
   }
   if (speech.muted) {
     voiceNote.textContent = "Stimme ist stumm.";
+  } else if (!speech.unlocked) {
+    voiceNote.textContent =
+      "Tipp: einmal „Stimme testen“ drücken. (iPhone: Lautlos-Schalter aus, Lautstärke auf)";
   } else if (speech.voice) {
     voiceNote.textContent = "Stimme: " + speech.voice.name;
   } else {
@@ -191,30 +195,26 @@ function updateVoiceNote() {
   }
 }
 
-// iOS/Safari: Sprachsynthese muss einmal in einer Nutzergeste „aufgeweckt“ werden.
-function unlockSpeech() {
-  if (!speech.supported || speech.unlocked) return;
-  try {
-    const u = new SpeechSynthesisUtterance(" ");
-    u.volume = 0;
-    u.lang = "de-DE";
-    window.speechSynthesis.speak(u);
-    speech.unlocked = true;
-  } catch (e) {
-    /* ignorieren */
-  }
-}
-
+// Safari/iOS gibt Sprachausgabe nur frei, wenn speak() das erste Mal direkt
+// aus einer Nutzergeste heraus läuft. Deshalb sprechen wir die Ansage sofort
+// beim Drehstart (siehe spin()) und nicht erst, wenn das Rad steht.
 function speak(text) {
   if (!speech.supported || speech.muted) return;
   try {
-    window.speechSynthesis.cancel();
+    const synth = window.speechSynthesis;
+    // evtl. pausierten Zustand (Chrome/iOS) aufheben
+    synth.resume();
+    if (synth.speaking || synth.pending) synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "de-DE";
     u.rate = 0.96;
     u.pitch = 1.0;
     if (speech.voice) u.voice = speech.voice;
-    window.speechSynthesis.speak(u);
+    u.onstart = () => {
+      speech.unlocked = true;
+      updateVoiceNote();
+    };
+    synth.speak(u);
   } catch (e) {
     /* ignorieren */
   }
@@ -258,6 +258,10 @@ function spin() {
   const part = PARTS[partIdx];
   const color = COLORS[colorIdx];
 
+  // Sofort ansagen + anzeigen. Bei manuellem Dreh / Timer-Start passiert das
+  // innerhalb der Nutzergeste -> Sprachausgabe läuft auch in Safari/iOS.
+  revealAndSpeak(part, color);
+
   // Sektor-Index und Ziel-Mittelwinkel
   const sectorIndex = partIdx * 4 + colorIdx;
   const mid = sectorIndex * SECTOR_DEG + SECTOR_DEG / 2;
@@ -290,7 +294,6 @@ function spin() {
     pointer.removeEventListener("transitionend", finish);
     spinning = false;
     spinBtn.disabled = false;
-    revealAndSpeak(part, color);
   };
   pointer.addEventListener("transitionend", finish);
   // Fallback, falls transitionend ausbleibt
@@ -357,7 +360,6 @@ function pauseTimer() {
 }
 
 function toggleTimer() {
-  unlockSpeech();
   if (timer.running) pauseTimer();
   else startTimer();
 }
@@ -394,12 +396,21 @@ function toggleMute() {
 }
 
 /* ---------- Events ---------- */
-spinBtn.addEventListener("click", () => {
-  unlockSpeech();
-  spin();
-});
+spinBtn.addEventListener("click", spin);
 playBtn.addEventListener("click", toggleTimer);
 muteBtn.addEventListener("click", toggleMute);
+
+// „Stimme testen“: spricht direkt aus der Geste (schaltet Safari/iOS frei).
+testBtn.addEventListener("click", () => {
+  if (!speech.supported) {
+    voiceNote.textContent =
+      "Dieser Browser unterstützt keine Sprachausgabe.";
+    return;
+  }
+  if (speech.muted) toggleMute(); // bei Test automatisch entstummen
+  pickGermanVoice();
+  speak("Linke Hand auf Rot");
+});
 
 intervalEl.addEventListener("input", () => {
   setIntervalSeconds(Number(intervalEl.value));
@@ -409,9 +420,6 @@ intervalEl.addEventListener("input", () => {
     updateTimerUI(timer.durationMs);
   }
 });
-
-/* Sprache schon bei der ersten Berührung freischalten */
-window.addEventListener("pointerdown", unlockSpeech, { once: true });
 
 /* ---------- Init ---------- */
 buildWheel();

@@ -59,8 +59,12 @@ hängen vom Gerät ab:
 
 - **Android/Chrome, Windows, macOS/iOS**: in der Regel deutsche Stimme vorhanden.
 - Ist keine deutsche Stimme installiert, wird die Standardstimme genutzt.
-- Auf iOS muss die Sprachausgabe einmal durch eine Nutzer­interaktion
-  „aufgeweckt" werden – das passiert automatisch beim ersten Tippen.
+- **Safari/iOS** gibt Sprachausgabe nur frei, wenn sie aus einer direkten
+  Tipp-Aktion startet. Die App sagt die Runde deshalb **sofort beim Drehstart**
+  an (nicht erst beim Stoppen). **Einmal „Stimme testen" drücken** schaltet die
+  Stimme für die Sitzung frei – danach funktionieren auch die Timer-Ansagen.
+- **iPhone**: Der seitliche **Lautlos-Schalter** schaltet auch Safari stumm –
+  bitte ausschalten und die Lautstärke aufdrehen.
 
 ## Projektstruktur
 

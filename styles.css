@@ -242,6 +242,16 @@ body {
 }
 .btn-icon { font-size: 0.9em; }
 
+.btn-row {
+  display: flex;
+  gap: 10px;
+}
+.btn-row .btn {
+  flex: 1;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
 .btn-ghost {
   background: var(--bg-soft);
   color: var(--ink);
