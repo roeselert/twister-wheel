@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Twister · Digitales Rad</title>
+  <meta name="description" content="Digitales Twister-Rad mit Sprachausgabe und Timer." />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#F7F5F2" />
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Twister" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <h1 class="brand">Twister</h1>
+      <p class="tagline">Das digitale Rad</p>
+    </header>
+
+    <!-- Rad -->
+    <section class="stage" aria-label="Twister-Rad">
+      <div class="wheel-wrap">
+        <svg id="wheel" class="wheel" viewBox="0 0 100 100" role="img"
+             aria-label="Drehrad mit Farben und Körperteilen"></svg>
+        <div class="pointer" id="pointer" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <path d="M50 5 L55 16 L51.6 16 L51.6 44 L48.4 44 L48.4 16 L45 16 Z" />
+          </svg>
+        </div>
+        <button id="spinBtn" class="hub" aria-label="Jetzt drehen">
+          <span class="hub-dot"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Ergebnis -->
+    <section class="result" aria-live="polite" aria-atomic="true">
+      <p id="resultBody" class="result-body">Bereit?</p>
+      <p id="resultColor" class="result-color">Drücke auf das Rad oder starte den Timer.</p>
+    </section>
+
+    <!-- Timer-Anzeige -->
+    <section class="timer" id="timerBox" hidden>
+      <div class="countdown">
+        <span id="countdown">--</span><span class="unit">s</span>
+      </div>
+      <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+    </section>
+
+    <!-- Steuerung -->
+    <section class="controls">
+      <button id="playBtn" class="btn btn-primary">
+        <span class="btn-icon" id="playIcon">▶</span>
+        <span id="playLabel">Timer starten</span>
+      </button>
+
+      <div class="slider-row">
+        <label for="interval">Intervall</label>
+        <input type="range" id="interval" min="10" max="60" step="5" value="20" />
+        <output id="intervalOut">20 s</output>
+      </div>
+
+      <button id="muteBtn" class="btn btn-ghost" aria-pressed="false">
+        <span id="muteIcon">🔊</span>
+        <span id="muteLabel">Stimme an</span>
+      </button>
+    </section>
+
+    <footer class="foot">
+      <p id="voiceNote" class="voice-note"></p>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+/* =========================================================
+   Twister – digitales Rad
+   Skandinavisches, helles Design. System-Fonts (offline-fest).
+   ========================================================= */
+
+:root {
+  /* Flächen */
+  --bg: #f7f5f2;
+  --bg-soft: #efece7;
+  --surface: #ffffff;
+  --ink: #3d4040;
+  --muted: #8a8f8c;
+  --line: #e7e3dc;
+
+  /* Twister-Farben (skandinavisch weich, aber klar erkennbar) */
+  --green: #7fb069;
+  --yellow: #e9c46a;
+  --red: #e07a5f;
+  --blue: #6d9dc5;
+
+  --accent: #84a98c;        /* gedämpftes Salbeigrün für Aktionen */
+  --accent-ink: #ffffff;
+
+  --radius: 20px;
+  --radius-lg: 28px;
+  --shadow: 0 10px 30px rgba(61, 64, 64, 0.08);
+  --shadow-soft: 0 4px 14px rgba(61, 64, 64, 0.06);
+
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, "Helvetica Neue", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+.app {
+  max-width: 520px;
+  margin: 0 auto;
+  min-height: 100%;
+  padding: max(20px, env(safe-area-inset-top)) 22px
+           max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ---------- Kopf ---------- */
+.topbar { text-align: center; margin-top: 6px; }
+
+.brand {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.tagline {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Bühne / Rad ---------- */
+.stage { display: flex; justify-content: center; }
+
+.wheel-wrap {
+  position: relative;
+  width: min(78vw, 360px);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+}
+
+.wheel {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(var(--shadow));
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+/* Zeiger (rotiert) */
+.pointer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: rotate(0deg);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.pointer svg { width: 100%; height: 100%; display: block; }
+.pointer path {
+  fill: var(--ink);
+  filter: drop-shadow(0 2px 3px rgba(61, 64, 64, 0.25));
+}
+.pointer.spinning {
+  transition: transform var(--spin-dur, 4s) cubic-bezier(0.17, 0.67, 0.12, 1);
+}
+
+/* Mittlere Nabe = Dreh-Button */
+.hub {
+  position: absolute;
+  width: 26%;
+  aspect-ratio: 1/1;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface);
+  box-shadow: 0 6px 16px rgba(61, 64, 64, 0.16);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.hub:hover { transform: scale(1.04); }
+.hub:active { transform: scale(0.96); }
+.hub:disabled { cursor: default; opacity: 0.7; }
+.hub-dot {
+  width: 34%;
+  aspect-ratio: 1/1;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.hub:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* ---------- Ergebnis ---------- */
+.result {
+  text-align: center;
+  min-height: 84px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.result-body {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.result-color {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--muted);
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+}
+.swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+.result.pop .result-body { animation: pop 0.5s ease; }
+@keyframes pop {
+  0% { transform: scale(0.85); opacity: 0.4; }
+  60% { transform: scale(1.06); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* ---------- Timer ---------- */
+.timer { text-align: center; }
+.countdown {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.countdown .unit { color: var(--muted); font-size: 1rem; margin-left: 2px; }
+.progress {
+  margin: 10px auto 0;
+  width: 100%;
+  max-width: 320px;
+  height: 6px;
+  background: var(--bg-soft);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  border-radius: 99px;
+  transform-origin: left center;
+}
+
+/* ---------- Steuerung ---------- */
+.controls {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: auto;
+}
+
+.btn {
+  border: none;
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 14px 18px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease;
+}
+.btn:active { transform: scale(0.98); }
+.btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 6px 16px rgba(132, 169, 140, 0.32);
+}
+.btn-primary.running {
+  background: var(--bg-soft);
+  color: var(--ink);
+  box-shadow: none;
+}
+.btn-icon { font-size: 0.9em; }
+
+.btn-ghost {
+  background: var(--bg-soft);
+  color: var(--ink);
+}
+.btn-ghost[aria-pressed="true"] { background: var(--bg-soft); }
+.btn-ghost.muted { color: var(--muted); }
+
+/* Intervall-Slider */
+.slider-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+.slider-row label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.slider-row output {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  min-width: 42px;
+  text-align: right;
+  font-weight: 600;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--bg-soft);
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  cursor: pointer;
+}
+input[type="range"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+/* ---------- Fuß ---------- */
+.foot { text-align: center; }
+.voice-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  min-height: 1em;
+}
+
+/* Sektor-Beschriftung im Rad */
+.wheel text {
+  font-family: var(--font);
+  fill: rgba(255, 255, 255, 0.95);
+  font-weight: 600;
+}
+.wheel .part-label {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pointer.spinning { transition-duration: 0.4s; }
+  .result.pop .result-body { animation: none; }
+}
